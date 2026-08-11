@@ -1,0 +1,19 @@
+# Chapter 24 - Example GitHub Actions CI: build and run the test suite on every push.
+# Place at .github/workflows/ci.yml in a repository.
+name: tests
+on: [push, pull_request]
+jobs:
+  test-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install numpy scipy pytest
+      - run: pytest -q          # runs unit, order, and conservation tests (Ch. 22)
+  build-compiled:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++ gfortran
+      - run: make                # builds all C++/Fortran examples (root Makefile)
